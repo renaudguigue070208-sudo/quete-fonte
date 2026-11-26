@@ -12,8 +12,8 @@
             --card-bg: #ffffff;
             --accent-purple: #e0d4fc;
             --accent-purple-dark: #a154f2;
+            --accent-blue: #007aff;
             --accent-green: #34c759;
-            --accent-red: #ff3b30;
         }
 
         body {
@@ -120,8 +120,9 @@
         .session-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 12px;
             border-bottom: 1px solid #f0f0f5;
             padding-bottom: 10px;
         }
@@ -133,7 +134,7 @@
         }
 
         .session-title p {
-            margin: 2px 0 0 0;
+            margin: 3px 0 0 0;
             font-size: 12px;
             color: var(--text-muted);
         }
@@ -144,6 +145,19 @@
             background: #f0f0f5;
             padding: 4px 8px;
             border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .deload-banner {
+            background: #eef6ff;
+            border: 1px solid #b3d7ff;
+            color: var(--accent-blue);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 8px 10px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            line-height: 1.35;
         }
 
         /* Exercices */
@@ -162,7 +176,7 @@
         .exercise-info {
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            gap: 3px;
             flex: 1;
             padding-right: 10px;
         }
@@ -176,7 +190,8 @@
             font-size: 11px;
             color: var(--text-muted);
             display: flex;
-            gap: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
         .prev-weight {
@@ -191,7 +206,7 @@
         }
 
         .weight-input {
-            width: 55px;
+            width: 58px;
             padding: 8px;
             font-size: 14px;
             border: 1px solid #c7c7cc;
@@ -311,7 +326,7 @@
     
     <header>
         <h1>🏋️ Quête de la Fonte</h1>
-        <p>14 sept. 2026 → 1er août 2027 · 3 séances/semaine</p>
+        <p>14 sept. 2026 → 1er août 2027 · 3 séances/semaine · 100 → 85 kg</p>
     </header>
 
     <div class="top-tools">
@@ -322,7 +337,7 @@
     <div class="dashboard">
         <div>
             <h2>Objectif 85 kg</h2>
-            <div class="subtitle">Départ : 100 kg · Actuel : 100 kg</div>
+            <div class="subtitle">Départ : 100 kg · RPE 7-8 (2-3 RIR)</div>
         </div>
         <div class="tonnage-box" id="total-tonnage">
             0 kg<br><span style="font-size:10px; opacity:0.8;">Tonnage total</span>
@@ -356,54 +371,539 @@
 </div>
 
 <script>
-    // Génération automatique des 12 blocs de la saison (Sept 2026 -> Août 2027)
-    const blocksConfig = [
-        { name: "Bloc 1 · Reprise / Base", weeks: ["Semaine 1 (14/09)", "Semaine 2 (21/09)", "Semaine 3 (28/09)", "Semaine 4 (05/10 - Deload)"] },
-        { name: "Bloc 2 · Hypertrophie", weeks: ["Semaine 5 (12/10)", "Semaine 6 (19/10)", "Semaine 7 (26/10)", "Semaine 8 (02/11 - Deload)"] },
-        { name: "Bloc 3 · Force technique", weeks: ["Semaine 9 (09/11)", "Semaine 10 (16/11)", "Semaine 11 (23/11)", "Semaine 12 (30/11 - Deload)"] },
-        { name: "Bloc 4 · Recomposition", weeks: ["Semaine 13 (07/12)", "Semaine 14 (14/12)", "Semaine 15 (21/12)", "Semaine 16 (28/12 - Deload)"] },
-        { name: "Bloc 5 · Densité", weeks: ["Semaine 17 (04/01)", "Semaine 18 (11/01)", "Semaine 19 (18/01)", "Semaine 20 (25/01 - Deload)"] },
-        { name: "Bloc 6 · Force", weeks: ["Semaine 21 (01/02)", "Semaine 22 (08/02)", "Semaine 23 (15/02)", "Semaine 24 (22/02 - Deload)"] },
-        { name: "Bloc 7 · Hypertrophie", weeks: ["Semaine 25 (01/03)", "Semaine 26 (08/03)", "Semaine 27 (15/03)", "Semaine 28 (22/03 - Deload)"] },
-        { name: "Bloc 8 · Puissance + force", weeks: ["Semaine 29 (29/03)", "Semaine 30 (05/04)", "Semaine 31 (12/04)", "Semaine 32 (19/04 - Deload)"] },
-        { name: "Bloc 9 · Recomposition", weeks: ["Semaine 33 (26/04)", "Semaine 34 (03/05)", "Semaine 35 (10/05)", "Semaine 36 (17/05 - Deload)"] },
-        { name: "Bloc 10 · Consolidation", weeks: ["Semaine 37 (24/05)", "Semaine 38 (31/05)", "Semaine 39 (07/06)", "Semaine 40 (14/06 - Deload)"] },
-        { name: "Bloc 11 · Finalisation", weeks: ["Semaine 41 (21/06)", "Semaine 42 (28/06)", "Semaine 43 (05/07)", "Semaine 44 (12/07 - Deload)"] },
-        { name: "Bloc 12 · Consolidation estivale", weeks: ["Semaine 45 (19/07)", "Semaine 46 (26/07)"] }
+    // Programmation complète par bloc (12 blocs / 46 semaines) issue du programme Sept 2026 -> Août 2027
+    const blocksData = [
+        {
+            block: "Bloc 1 · Reprise / base (S1-4)",
+            deloadNote: "DÉLOAD S4 : -15 à -25% de charge, 2 séries sur mouvements secondaires, RPE 6, aucun échec.",
+            cardio: "Cardio : 2×30-35 min zone 2 · 5 500-6 000 pas/j",
+            weeks: [
+                { label: "Semaine 1 (14/09–20/09/2026)", isDeload: false },
+                { label: "Semaine 2 (21/09–27/09/2026)", isDeload: false },
+                { label: "Semaine 3 (28/09–04/10/2026)", isDeload: false },
+                { label: "Semaine 4 (05/10–11/10/2026)", isDeload: true }
+            ],
+            sessions: [
+                {
+                    name: "Séance 1",
+                    exercises: [
+                        { name: "Back squat", target: "4×8-10" },
+                        { name: "Développé couché", target: "4×8-10" },
+                        { name: "Rowing barre", target: "3×10-12" },
+                        { name: "RDL", target: "3×8-10" },
+                        { name: "Ab wheel", target: "3×8-12" }
+                    ]
+                },
+                {
+                    name: "Séance 2",
+                    exercises: [
+                        { name: "Développé militaire", target: "4×6-8" },
+                        { name: "Tractions/tirage vertical", target: "4×8-10" },
+                        { name: "Fente bulgare", target: "3×8-10/jambe" },
+                        { name: "Hip thrust", target: "3×10-12" },
+                        { name: "Farmer walk", target: "3×30-40 m" }
+                    ]
+                },
+                {
+                    name: "Séance 3",
+                    exercises: [
+                        { name: "Front squat", target: "3×8" },
+                        { name: "Développé incliné haltères", target: "3×8-12" },
+                        { name: "Hang power clean technique", target: "5×3" },
+                        { name: "Rowing unilatéral", target: "3×10/côté" },
+                        { name: "Gainage latéral", target: "3×40-60 s/côté" }
+                    ]
+                }
+            ]
+        },
+        {
+            block: "Bloc 2 · Hypertrophie (S5-8)",
+            deloadNote: "DÉLOAD S8 : -15 à -25% de charge, 2 séries sur mouvements secondaires, RPE 6, aucun échec.",
+            cardio: "Cardio : 2×30-35 min zone 2 · 6 000-7 000 pas/j",
+            weeks: [
+                { label: "Semaine 5 (12/10–18/10/2026)", isDeload: false },
+                { label: "Semaine 6 (19/10–25/10/2026)", isDeload: false },
+                { label: "Semaine 7 (26/10–01/11/2026)", isDeload: false },
+                { label: "Semaine 8 (02/11–08/11/2026)", isDeload: true }
+            ],
+            sessions: [
+                {
+                    name: "Séance 1",
+                    exercises: [
+                        { name: "Pause squat", target: "4×6-8" },
+                        { name: "Développé couché prise serrée", target: "4×8-10" },
+                        { name: "Rowing poitrine appuyée", target: "4×8-12" },
+                        { name: "Soulevé de terre roumain", target: "3×8-10" },
+                        { name: "Crunch câble", target: "3×10-15" }
+                    ]
+                },
+                {
+                    name: "Séance 2",
+                    exercises: [
+                        { name: "Développé militaire assis haltères", target: "4×8-10" },
+                        { name: "Tractions pronation", target: "4×6-10" },
+                        { name: "Fentes marchées", target: "3×10/jambe" },
+                        { name: "Hip thrust", target: "4×8-12" },
+                        { name: "Élévations latérales", target: "3×12-15" }
+                    ]
+                },
+                {
+                    name: "Séance 3",
+                    exercises: [
+                        { name: "Front squat", target: "4×6-8" },
+                        { name: "Développé incliné barre", target: "4×8-10" },
+                        { name: "Power clean depuis hang", target: "6×2" },
+                        { name: "Rowing câble", target: "3×10-12" },
+                        { name: "Curl + extension triceps", target: "2×12-15" }
+                    ]
+                }
+            ]
+        },
+        {
+            block: "Bloc 3 · Force technique (S9-12)",
+            deloadNote: "DÉLOAD S12 : -15 à -25% de charge, 2 séries sur mouvements secondaires, RPE 6, aucun échec.",
+            cardio: "Cardio : 3×35-45 min zone 2 · 6 000-7 000 pas/j",
+            weeks: [
+                { label: "Semaine 9 (09/11–15/11/2026)", isDeload: false },
+                { label: "Semaine 10 (16/11–22/11/2026)", isDeload: false },
+                { label: "Semaine 11 (23/11–29/11/2026)", isDeload: false },
+                { label: "Semaine 12 (30/11–06/12/2026)", isDeload: true }
+            ],
+            sessions: [
+                {
+                    name: "Séance 1",
+                    exercises: [
+                        { name: "Back squat", target: "5×5" },
+                        { name: "Développé couché pause", target: "5×5" },
+                        { name: "Pendlay row", target: "4×6-8" },
+                        { name: "Good morning léger", target: "3×8" },
+                        { name: "Ab wheel", target: "3×8-12" }
+                    ]
+                },
+                {
+                    name: "Séance 2",
+                    exercises: [
+                        { name: "Push press contrôlé", target: "5×4-6" },
+                        { name: "Tractions lestées/tirage lourd", target: "4×5-8" },
+                        { name: "Front squat", target: "4×5" },
+                        { name: "Soulevé de terre jambes tendues", target: "3×6-8" },
+                        { name: "Farmer walk", target: "3×40m" }
+                    ]
+                },
+                {
+                    name: "Séance 3",
+                    exercises: [
+                        { name: "Deadlift", target: "4×4" },
+                        { name: "Développé incliné haltères", target: "4×6-8" },
+                        { name: "Power clean", target: "6×2" },
+                        { name: "Rowing unilatéral", target: "3×8-10" },
+                        { name: "Pallof press", target: "3×10/côté" }
+                    ]
+                }
+            ]
+        },
+        {
+            block: "Bloc 4 · Recomposition (S13-16)",
+            deloadNote: "DÉLOAD S16 : -15 à -25% de charge, 2 séries sur mouvements secondaires, RPE 6, aucun échec.",
+            cardio: "Cardio : 3×35-45 min zone 2 · 7 000-8 000 pas/j",
+            weeks: [
+                { label: "Semaine 13 (07/12–13/12/2026)", isDeload: false },
+                { label: "Semaine 14 (14/12–20/12/2026)", isDeload: false },
+                { label: "Semaine 15 (21/12–27/12/2026)", isDeload: false },
+                { label: "Semaine 16 (28/12–03/01/2027)", isDeload: true }
+            ],
+            sessions: [
+                {
+                    name: "Séance 1",
+                    exercises: [
+                        { name: "Zercher squat ou safety-bar", target: "4×6-8" },
+                        { name: "Développé couché haltères", target: "4×8-10" },
+                        { name: "Rowing haltères", target: "4×8-12" },
+                        { name: "RDL haltères", target: "3×8-10" },
+                        { name: "Reverse crunch", target: "3×12-15" }
+                    ]
+                },
+                {
+                    name: "Séance 2",
+                    exercises: [
+                        { name: "Développé militaire barre", target: "4×6-8" },
+                        { name: "Tirage horizontal câble", target: "4×8-12" },
+                        { name: "Step-up", target: "3×8-10/jambe" },
+                        { name: "Hip thrust", target: "3×8-10" },
+                        { name: "Oiseau haltères", target: "3×12-15" }
+                    ]
+                },
+                {
+                    name: "Séance 3",
+                    exercises: [
+                        { name: "Front squat pause", target: "4×5-7" },
+                        { name: "Développé incliné prise neutre", target: "4×8-12" },
+                        { name: "Hang high pull technique", target: "5×3" },
+                        { name: "Tractions supination", target: "3×8-10" },
+                        { name: "Ab wheel", target: "3×8-12" }
+                    ]
+                }
+            ]
+        },
+        {
+            block: "Bloc 5 · Densité (S17-20)",
+            deloadNote: "DÉLOAD S20 : -15 à -25% de charge, 2 séries sur mouvements secondaires, RPE 6, aucun échec.",
+            cardio: "Cardio : 3×35-45 min zone 2 · 7 000-8 000 pas/j",
+            weeks: [
+                { label: "Semaine 17 (04/01–10/01/2027)", isDeload: false },
+                { label: "Semaine 18 (11/01–17/01/2027)", isDeload: false },
+                { label: "Semaine 19 (18/01–24/01/2027)", isDeload: false },
+                { label: "Semaine 20 (25/01–31/01/2027)", isDeload: true }
+            ],
+            sessions: [
+                {
+                    name: "Séance 1",
+                    exercises: [
+                        { name: "Back squat tempo 3-0-1", target: "4×6-8" },
+                        { name: "Développé couché tempo", target: "4×6-8" },
+                        { name: "Seal/rowing poitrine appuyée", target: "4×8-10" },
+                        { name: "RDL", target: "3×8" },
+                        { name: "Suitcase carry", target: "3×30 m/côté" }
+                    ]
+                },
+                {
+                    name: "Séance 2",
+                    exercises: [
+                        { name: "Push press", target: "4×5-6" },
+                        { name: "Tractions", target: "4×6-10" },
+                        { name: "Split squat", target: "3×8-10/jambe" },
+                        { name: "Kettlebell swing", target: "3×12-15" },
+                        { name: "Élévations latérales", target: "3×12-15" }
+                    ]
+                },
+                {
+                    name: "Séance 3",
+                    exercises: [
+                        { name: "Deadlift depuis blocs / rack pull", target: "4×4-6" },
+                        { name: "Développé incliné barre", target: "4×6-10" },
+                        { name: "Power clean", target: "5×2" },
+                        { name: "Rowing câble serré", target: "3×10-12" },
+                        { name: "Crunch câble", target: "3×12-15" }
+                    ]
+                }
+            ]
+        },
+        {
+            block: "Bloc 6 · Force (S21-24)",
+            deloadNote: "DÉLOAD S24 : -15 à -25% de charge, 2 séries sur mouvements secondaires, RPE 6, aucun échec.",
+            cardio: "Cardio : 3×35-45 min zone 2 · 7 000-8 000 pas/j",
+            weeks: [
+                { label: "Semaine 21 (01/02–07/02/2027)", isDeload: false },
+                { label: "Semaine 22 (08/02–14/02/2027)", isDeload: false },
+                { label: "Semaine 23 (15/02–21/02/2027)", isDeload: false },
+                { label: "Semaine 24 (22/02–28/02/2027)", isDeload: true }
+            ],
+            sessions: [
+                {
+                    name: "Séance 1",
+                    exercises: [
+                        { name: "Back squat", target: "5×4-6" },
+                        { name: "Développé couché", target: "5×4-6" },
+                        { name: "Rowing barre", target: "4×6-8" },
+                        { name: "RDL", target: "3×6-8" },
+                        { name: "Ab wheel", target: "3×8-12" }
+                    ]
+                },
+                {
+                    name: "Séance 2",
+                    exercises: [
+                        { name: "Développé militaire", target: "5×4-6" },
+                        { name: "Tractions lestées/tirage", target: "4×5-8" },
+                        { name: "Front squat", target: "4×5-6" },
+                        { name: "Hip thrust", target: "3×6-8" },
+                        { name: "Farmer walk", target: "3×30-40 m" }
+                    ]
+                },
+                {
+                    name: "Séance 3",
+                    exercises: [
+                        { name: "Deadlift", target: "4×3-5" },
+                        { name: "Développé incliné haltères", target: "4×6-8" },
+                        { name: "Hang power clean", target: "6×2" },
+                        { name: "Rowing unilatéral", target: "3×8-10" },
+                        { name: "Gainage", target: "3×45-60 s" }
+                    ]
+                }
+            ]
+        },
+        {
+            block: "Bloc 7 · Hypertrophie (S25-28)",
+            deloadNote: "DÉLOAD S28 : -15 à -25% de charge, 2 séries sur mouvements secondaires, RPE 6, aucun échec.",
+            cardio: "Cardio : 3×35-45 min zone 2 · 7 000-8 000 pas/j",
+            weeks: [
+                { label: "Semaine 25 (01/03–07/03/2027)", isDeload: false },
+                { label: "Semaine 26 (08/03–14/03/2027)", isDeload: false },
+                { label: "Semaine 27 (15/03–21/03/2027)", isDeload: false },
+                { label: "Semaine 28 (22/03–28/03/2027)", isDeload: true }
+            ],
+            sessions: [
+                {
+                    name: "Séance 1",
+                    exercises: [
+                        { name: "Front squat", target: "4×8-10" },
+                        { name: "Développé couché prise moyenne", target: "4×8-12" },
+                        { name: "Rowing haltère", target: "4×10-12" },
+                        { name: "Leg curl", target: "3×10-15" },
+                        { name: "Crunch câble", target: "3×12-15" }
+                    ]
+                },
+                {
+                    name: "Séance 2",
+                    exercises: [
+                        { name: "Développé militaire haltères", target: "4×8-12" },
+                        { name: "Tirage vertical prise neutre", target: "4×8-12" },
+                        { name: "Bulgarian split squat", target: "3×10/jambe" },
+                        { name: "Hip thrust", target: "3×10-12" },
+                        { name: "Curl incliné + triceps corde", target: "2×12-15" }
+                    ]
+                },
+                {
+                    name: "Séance 3",
+                    exercises: [
+                        { name: "Hack squat ou goblet squat lourd", target: "4×8-12" },
+                        { name: "Développé incliné haltères", target: "4×8-12" },
+                        { name: "Power clean technique", target: "5×3" },
+                        { name: "Rowing poitrine appuyée", target: "3×10-12" },
+                        { name: "Oiseau + élévations latérales", target: "2×12-15" }
+                    ]
+                }
+            ]
+        },
+        {
+            block: "Bloc 8 · Puissance + force (S29-32)",
+            deloadNote: "DÉLOAD S32 : -15 à -25% de charge, 2 séries sur mouvements secondaires, RPE 6, aucun échec.",
+            cardio: "Cardio : 3×40-45 min zone 2 · 8 000-10 000 pas/j",
+            weeks: [
+                { label: "Semaine 29 (29/03–04/04/2027)", isDeload: false },
+                { label: "Semaine 30 (05/04–11/04/2027)", isDeload: false },
+                { label: "Semaine 31 (12/04–18/04/2027)", isDeload: false },
+                { label: "Semaine 32 (19/04–25/04/2027)", isDeload: true }
+            ],
+            sessions: [
+                {
+                    name: "Séance 1",
+                    exercises: [
+                        { name: "Back squat", target: "5×5" },
+                        { name: "Développé couché pause", target: "5×5" },
+                        { name: "Pendlay row", target: "4×6-8" },
+                        { name: "RDL", target: "3×6-8" },
+                        { name: "Ab wheel", target: "3×8-12" }
+                    ]
+                },
+                {
+                    name: "Séance 2",
+                    exercises: [
+                        { name: "Push press", target: "5×4" },
+                        { name: "Tractions lestées", target: "4×5-8" },
+                        { name: "Front squat", target: "4×5" },
+                        { name: "Hip thrust", target: "3×8" },
+                        { name: "Farmer walk", target: "3×40m" }
+                    ]
+                },
+                {
+                    name: "Séance 3",
+                    exercises: [
+                        { name: "Power clean", target: "6×2" },
+                        { name: "Développé incliné barre", target: "4×6-8" },
+                        { name: "Deadlift technique", target: "3×4" },
+                        { name: "Rowing câble", target: "3×8-12" },
+                        { name: "Pallof press", target: "3×10/côté" }
+                    ]
+                }
+            ]
+        },
+        {
+            block: "Bloc 9 · Recomposition (S33-36)",
+            deloadNote: "DÉLOAD S36 : -15 à -25% de charge, 2 séries sur mouvements secondaires, RPE 6, aucun échec.",
+            cardio: "Cardio : 3×40-45 min zone 2 · 8 000-10 000 pas/j",
+            weeks: [
+                { label: "Semaine 33 (26/04–02/05/2027)", isDeload: false },
+                { label: "Semaine 34 (03/05–09/05/2027)", isDeload: false },
+                { label: "Semaine 35 (10/05–16/05/2027)", isDeload: false },
+                { label: "Semaine 36 (17/05–23/05/2027)", isDeload: true }
+            ],
+            sessions: [
+                {
+                    name: "Séance 1",
+                    exercises: [
+                        { name: "Pause squat", target: "4×6-8" },
+                        { name: "Développé couché haltères", target: "4×8-10" },
+                        { name: "Rowing poitrine appuyée", target: "4×8-12" },
+                        { name: "RDL haltères", target: "3×10" },
+                        { name: "Reverse crunch", target: "3×12-15" }
+                    ]
+                },
+                {
+                    name: "Séance 2",
+                    exercises: [
+                        { name: "Développé militaire barre", target: "4×6-8" },
+                        { name: "Tractions pronation", target: "4×6-10" },
+                        { name: "Fentes marchées", target: "3×10/jambe" },
+                        { name: "Hip thrust", target: "3×10" },
+                        { name: "Élévations latérales", target: "3×15" }
+                    ]
+                },
+                {
+                    name: "Séance 3",
+                    exercises: [
+                        { name: "Front squat", target: "4×6" },
+                        { name: "Développé incliné haltères", target: "4×8-10" },
+                        { name: "Hang power clean", target: "5×3" },
+                        { name: "Rowing unilatéral", target: "3×10/côté" },
+                        { name: "Ab wheel", target: "3×10" }
+                    ]
+                }
+            ]
+        },
+        {
+            block: "Bloc 10 · Consolidation (S37-40)",
+            deloadNote: "DÉLOAD S40 : -15 à -25% de charge, 2 séries sur mouvements secondaires, RPE 6, aucun échec.",
+            cardio: "Cardio : 3×40-45 min zone 2 · 8 000-10 000 pas/j",
+            weeks: [
+                { label: "Semaine 37 (24/05–30/05/2027)", isDeload: false },
+                { label: "Semaine 38 (31/05–06/06/2027)", isDeload: false },
+                { label: "Semaine 39 (07/06–13/06/2027)", isDeload: false },
+                { label: "Semaine 40 (14/06–20/06/2027)", isDeload: true }
+            ],
+            sessions: [
+                {
+                    name: "Séance 1",
+                    exercises: [
+                        { name: "Back squat", target: "4×5-6" },
+                        { name: "Développé couché", target: "4×5-6" },
+                        { name: "Rowing barre", target: "4×6-8" },
+                        { name: "RDL", target: "3×6-8" },
+                        { name: "Gainage", target: "3×60 s" }
+                    ]
+                },
+                {
+                    name: "Séance 2",
+                    exercises: [
+                        { name: "Développé militaire", target: "4×5-6" },
+                        { name: "Tirage vertical lourd", target: "4×6-8" },
+                        { name: "Split squat", target: "3×8/jambe" },
+                        { name: "Hip thrust", target: "3×8" },
+                        { name: "Farmer walk", target: "3×40m" }
+                    ]
+                },
+                {
+                    name: "Séance 3",
+                    exercises: [
+                        { name: "Deadlift", target: "4×3-5" },
+                        { name: "Développé incliné", target: "4×6-8" },
+                        { name: "Power clean", target: "5×2" },
+                        { name: "Rowing câble", target: "3×8-10" },
+                        { name: "Crunch câble", target: "3×12-15" }
+                    ]
+                }
+            ]
+        },
+        {
+            block: "Bloc 11 · Finalisation (S41-44)",
+            deloadNote: "DÉLOAD S44 : -15 à -25% de charge, 2 séries sur mouvements secondaires, RPE 6, aucun échec.",
+            cardio: "Cardio : 3×40-45 min zone 2 · 8 000-10 000 pas/j",
+            weeks: [
+                { label: "Semaine 41 (21/06–27/06/2027)", isDeload: false },
+                { label: "Semaine 42 (28/06–04/07/2027)", isDeload: false },
+                { label: "Semaine 43 (05/07–11/07/2027)", isDeload: false },
+                { label: "Semaine 44 (12/07–18/07/2027)", isDeload: true }
+            ],
+            sessions: [
+                {
+                    name: "Séance 1",
+                    exercises: [
+                        { name: "Back squat", target: "4×5-8" },
+                        { name: "Développé couché pause", target: "4×5-8" },
+                        { name: "Rowing haltères", target: "4×8-10" },
+                        { name: "RDL", target: "3×8" },
+                        { name: "Ab wheel", target: "3×8-12" }
+                    ]
+                },
+                {
+                    name: "Séance 2",
+                    exercises: [
+                        { name: "Développé militaire", target: "4×5-8" },
+                        { name: "Tractions/tirage", target: "4×6-10" },
+                        { name: "Front squat", target: "3×6-8" },
+                        { name: "Hip thrust", target: "3×8-10" },
+                        { name: "Farmer walk", target: "3×30m" }
+                    ]
+                },
+                {
+                    name: "Séance 3",
+                    exercises: [
+                        { name: "Power clean technique", target: "5×2" },
+                        { name: "Développé incliné haltères", target: "4×8-10" },
+                        { name: "Deadlift léger", target: "3×4-6" },
+                        { name: "Rowing unilatéral", target: "3×10" },
+                        { name: "Gainage latéral", target: "3×45 s/côté" }
+                    ]
+                }
+            ]
+        },
+        {
+            block: "Bloc 12 · Juillet : consolidation (S45-46)",
+            deloadNote: "Consolidation finale : priorité technique, RPE 7-8 (2-3 RIR), aucun échec.",
+            cardio: "Cardio : 3×40-45 min zone 2 · 8 000-10 000 pas/j",
+            weeks: [
+                { label: "Semaine 45 (19/07–25/07/2027)", isDeload: false },
+                { label: "Semaine 46 (26/07–01/08/2027)", isDeload: false }
+            ],
+            sessions: [
+                {
+                    name: "Séance 1",
+                    exercises: [
+                        { name: "Back squat", target: "3×5-6" },
+                        { name: "Développé couché", target: "3×5-6" },
+                        { name: "Rowing barre", target: "3×8" },
+                        { name: "RDL", target: "2×8" },
+                        { name: "Ab wheel", target: "3×10" }
+                    ]
+                },
+                {
+                    name: "Séance 2",
+                    exercises: [
+                        { name: "Développé militaire", target: "3×5-6" },
+                        { name: "Tractions/tirage", target: "3×8" },
+                        { name: "Fente bulgare", target: "2×8/jambe" },
+                        { name: "Hip thrust", target: "2×8-10" },
+                        { name: "Farmer walk", target: "2×40m" }
+                    ]
+                },
+                {
+                    name: "Séance 3",
+                    exercises: [
+                        { name: "Front squat", target: "3×6" },
+                        { name: "Développé incliné haltères", target: "3×8-10" },
+                        { name: "Hang power clean", target: "4×2" },
+                        { name: "Rowing câble", target: "3×10" },
+                        { name: "Gainage", target: "3×45 s" }
+                    ]
+                }
+            ]
+        }
     ];
 
-    // Modèles de séances types (3 par semaine)
-    const templates = {
-        seance1: [
-            { name: "Back squat", target: "4×8-10" },
-            { name: "Développé couché", target: "4×8-10" },
-            { name: "Rowing barre", target: "3×10-12" },
-            { name: "RDL", target: "3×8-10" },
-            { name: "Ab wheel", target: "3×8-12" }
-        ],
-        seance2: [
-            { name: "Développé militaire", target: "4×6-8" },
-            { name: "Tractions / tirage", target: "4×8-10" },
-            { name: "Fente bulgare", target: "3×8-10" },
-            { name: "Hip thrust", target: "3×10-12" },
-            { name: "Farmer walk", target: "3×30-40m" }
-        ],
-        seance3: [
-            { name: "Front squat", target: "3×8" },
-            { name: "Développé incliné haltères", target: "3×8-12" },
-            { name: "Hang power clean", target: "5×3" },
-            { name: "Rowing unilatéral", target: "3×10/c" },
-            { name: "Gainage latéral", target: "3×40-60s" }
-        ]
-    };
-
-    // Construction complète du programme annuel
-    let programData = [];
-    blocksConfig.forEach(block => {
-        block.weeks.forEach(week => {
-            programData.push({ block: block.name, week: week, sessionNum: "Séance 1", cardio: "Cardio : 2×30-35 min zone 2", exercises: templates.seance1 });
-            programData.push({ block: block.name, week: week, sessionNum: "Séance 2", cardio: "Cardio : 2×30-35 min zone 2", exercises: templates.seance2 });
-            programData.push({ block: block.name, week: week, sessionNum: "Séance 3", cardio: "Cardio : 2×30-35 min zone 2", exercises: templates.seance3 });
+    // Construction de la liste linéaire des 138 séances de l'année
+    const programData = [];
+    blocksData.forEach(b => {
+        b.weeks.forEach(w => {
+            b.sessions.forEach(s => {
+                programData.push({
+                    block: b.block,
+                    week: w.label,
+                    isDeload: w.isDeload,
+                    deloadNote: b.deloadNote,
+                    sessionNum: s.name,
+                    cardio: b.cardio,
+                    exercises: s.exercises
+                });
+            });
         });
     });
 
@@ -414,21 +914,25 @@
     });
 
     function getState() {
-        return JSON.parse(localStorage.getItem('quete_fonte_focus_v2')) || { currentSessionIndex: 0, historyWeights: {}, totalTonnage: 0 };
+        return JSON.parse(localStorage.getItem('quete_fonte_focus_v3')) || {
+            currentSessionIndex: 0,
+            historyWeights: {},
+            totalTonnage: 0
+        };
     }
 
     function saveState(state) {
-        localStorage.setItem('quete_fonte_focus_v2', JSON.stringify(state));
+        localStorage.setItem('quete_fonte_focus_v3', JSON.stringify(state));
     }
 
     function renderActiveSession() {
         const state = getState();
         const container = document.getElementById('active-session-container');
-        
+
         document.getElementById('total-tonnage').innerHTML = `${Math.round(state.totalTonnage)} kg<br><span style="font-size:10px; opacity:0.8;">Tonnage total</span>`;
 
         if (state.currentSessionIndex >= programData.length) {
-            container.innerHTML = `<div class="session-card" style="text-align:center; padding:30px;"><h3>🎉 Félicitations !</h3><p>Vous êtes arrivé au bout de toutes les séances de l'année !</p></div>`;
+            container.innerHTML = `<div class="session-card" style="text-align:center; padding:30px;"><h3>🎉 Félicitations !</h3><p>Vous avez terminé les 46 semaines (138 séances) de la saison !</p></div>`;
             return;
         }
 
@@ -445,6 +949,10 @@
                 </div>
         `;
 
+        if (session.isDeload) {
+            html += `<div class="deload-banner">🌀 ${session.deloadNote}</div>`;
+        }
+
         session.exercises.forEach((ex, idx) => {
             const lastWeight = state.historyWeights[ex.name] ? `${state.historyWeights[ex.name]} kg` : '-';
             html += `
@@ -457,7 +965,7 @@
                         </div>
                     </div>
                     <div class="input-group">
-                        <input type="number" class="weight-input" placeholder="kg" id="input-${idx}">
+                        <input type="number" step="0.5" class="weight-input" placeholder="kg" id="input-${idx}">
                         <span class="unit">kg</span>
                     </div>
                 </div>
@@ -476,7 +984,6 @@
         container.innerHTML = html;
     }
 
-    // Modal de double validation
     function openConfirmModal() {
         document.getElementById('confirm-modal').style.display = 'flex';
     }
@@ -502,13 +1009,12 @@
 
         state.totalTonnage += sessionTonnage;
         state.currentSessionIndex++;
-        
+
         saveState(state);
         renderActiveSession();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Bouton Précédent
     function prevSession() {
         const state = getState();
         if (state.currentSessionIndex > 0) {
@@ -525,7 +1031,7 @@
         const modal = document.getElementById('timer-modal');
         const display = document.getElementById('timer-count');
         modal.style.display = 'flex';
-        
+
         let timeLeft = seconds;
         updateTimerDisplay(timeLeft, display);
 
